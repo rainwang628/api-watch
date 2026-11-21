@@ -3,3 +3,6 @@ config.json
 data/
 __pycache__/
 *.pyc
+
+# macOS 访达元数据
+.DS_Store
