@@ -6,3 +6,6 @@ __pycache__/
 
 # macOS 访达元数据
 .DS_Store
+
+# 本地发布归档
+/release/

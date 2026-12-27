@@ -39,7 +39,7 @@ api-watch/
 ## 快速开始
 
 ```bash
-cd ~/rain/projs/services/api-watch
+cd api-watch
 cp config.example.json config.json
 cp .env.example .env
 # 编辑 config.json：填 base_url、模型名、面板口令
@@ -58,6 +58,8 @@ python3 watchd.py             # 常驻：定时探针 + 面板
 ```bash
 python3 gateway.py
 ```
+
+最小验证（不连上游）：`python3 -m unittest discover -s tests -v`，覆盖配置加载、请求体与探针答案。
 
 ## 常驻与开机自启（launchd）
 
@@ -104,13 +106,13 @@ export ANTHROPIC_AUTH_TOKEN="dummy"   # 同上，网关会替换成真实 Key
 
 ## 手机上看面板
 
-面板默认绑定 `0.0.0.0:8787`，同一 Wi-Fi 下手机浏览器打开：
+面板默认只绑 `127.0.0.1:8787`。手机访问走 Tailscale（把 `panel.host` 设为本机 Tailscale IP）或自行加带鉴权的反向代理，不要把面板直接暴露到不可信网络：
 
 ```
-http://<Mac 内网 IP>:8787/?token=<panel.token>
+http://<Tailscale IP>:8787/?token=<panel.token>
 ```
 
-查内网 IP：`ipconfig getifaddr en0`。
+查 Tailscale IP：`tailscale ip -4`。
 
 两件事必须注意：
 
@@ -131,7 +133,7 @@ http://<Mac 内网 IP>:8787/?token=<panel.token>
 判据是 `relay_log` 里最近一次请求时间，不是面板访问、也不是探针本身。
 暂停/恢复都会写一条 `info` 事件进 `events` 表，面板事件流里能看到，所以「面板数据不动」不等于服务挂了。
 
-改这段逻辑前备份在 `watchd.py.bak-20261116-0810`；回滚把备份覆盖回 `watchd.py`，再 `launchctl kickstart -k gui/$(id -u)/com.rain.apiwatch.watchd`。想完全关掉门控就把 `probe.idle_stop_sec` 设为 `0`。
+改这段逻辑前先备份当前 `watchd.py`；回滚把备份覆盖回 `watchd.py`，再 `launchctl kickstart -k gui/$(id -u)/com.rain.apiwatch.watchd`。想完全关掉门控就把 `probe.idle_stop_sec` 设为 `0`。
 
 ## 自动切换的边界
 
